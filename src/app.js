@@ -24,6 +24,10 @@ app.use('/api/v1/auth', authRoutes);
 const doctorRoutes = require('./routes/doctor.routes');
 app.use('/api/v1/doctor', doctorRoutes);
 
+// Patient Routes
+const patientRoutes = require('./routes/patient.routes');
+app.use('/api/v1/patient', patientRoutes);
+
 // Swagger Documentation
 const setupSwagger = require('./config/swagger');
 setupSwagger(app);
