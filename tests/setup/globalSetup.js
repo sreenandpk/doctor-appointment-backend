@@ -13,7 +13,7 @@ module.exports = async () => {
     console.log('[Jest Global Setup] Resetting database schema...');
     try {
       execSync('npx sequelize-cli db:migrate:undo:all --env test', { stdio: 'inherit' });
-    } catch (e) {
+    } catch {
       console.log('[Jest Global Setup] No active migrations to roll back.');
     }
 

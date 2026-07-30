@@ -1,5 +1,5 @@
 # pnpm-workspace.yaml
 allowBuilds:
   bcrypt: true
-  "@scarf/scarf": true
+  '@scarf/scarf': true
   unrs-resolver: true

@@ -5,10 +5,10 @@ const { sequelize } = require('../../src/models');
  */
 async function cleanDatabase() {
   const models = sequelize.models;
-  
+
   // Disable foreign key checks before truncating
   await sequelize.query('SET FOREIGN_KEY_CHECKS = 0');
-  
+
   // Truncate refresh tokens and appointments
   if (models.RefreshToken) {
     await models.RefreshToken.destroy({ where: {}, truncate: true });
@@ -16,7 +16,7 @@ async function cleanDatabase() {
   if (models.Appointment) {
     await models.Appointment.destroy({ where: {}, truncate: true });
   }
-  
+
   // Re-enable foreign key checks
   await sequelize.query('SET FOREIGN_KEY_CHECKS = 1');
 }

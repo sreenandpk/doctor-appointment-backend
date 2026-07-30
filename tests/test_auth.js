@@ -1,6 +1,6 @@
 const app = require('../src/app');
-const { sequelize, User, RefreshToken } = require('../src/models');
-const { generateAccessToken, verifyToken, hashToken } = require('../src/utils/jwt');
+const { RefreshToken } = require('../src/models');
+const { hashToken } = require('../src/utils/jwt');
 const jwt = require('jsonwebtoken');
 const http = require('http');
 
@@ -22,18 +22,22 @@ function makeRequest(method, path, body = null, headers = {}) {
 
     const req = http.request(url, options, (res) => {
       let data = '';
-      res.on('data', (chunk) => { data += chunk; });
+      res.on('data', (chunk) => {
+        data += chunk;
+      });
       res.on('end', () => {
         try {
           const parsed = data ? JSON.parse(data) : {};
           resolve({ status: res.statusCode, body: parsed });
-        } catch (e) {
+        } catch {
           resolve({ status: res.statusCode, body: data });
         }
       });
     });
 
-    req.on('error', (err) => { reject(err); });
+    req.on('error', (err) => {
+      reject(err);
+    });
     if (body) {
       req.write(JSON.stringify(body));
     }
@@ -44,7 +48,7 @@ function makeRequest(method, path, body = null, headers = {}) {
 async function runTests() {
   try {
     console.log('Starting Authentication tests...');
-    
+
     // Start temporary test server
     server = app.listen(PORT);
     console.log(`Test server listening on port ${PORT}`);
@@ -55,7 +59,11 @@ async function runTests() {
       email: 'doctor1@example.com',
       password: 'password123'
     });
-    if (doctorLoginRes.status !== 200 || !doctorLoginRes.body.accessToken || !doctorLoginRes.body.refreshToken) {
+    if (
+      doctorLoginRes.status !== 200 ||
+      !doctorLoginRes.body.accessToken ||
+      !doctorLoginRes.body.refreshToken
+    ) {
       throw new Error(`Doctor login failed: ${JSON.stringify(doctorLoginRes)}`);
     }
     console.log('✓ Valid Doctor Login Succeeded');
@@ -68,12 +76,14 @@ async function runTests() {
       email: 'patient1@example.com',
       password: 'password123'
     });
-    if (patientLoginRes.status !== 200 || !patientLoginRes.body.accessToken || !patientLoginRes.body.refreshToken) {
+    if (
+      patientLoginRes.status !== 200 ||
+      !patientLoginRes.body.accessToken ||
+      !patientLoginRes.body.refreshToken
+    ) {
       throw new Error(`Patient login failed: ${JSON.stringify(patientLoginRes)}`);
     }
     console.log('✓ Valid Patient Login Succeeded');
-    const patientAccessToken = patientLoginRes.body.accessToken;
-
     // Test 3: Login with Invalid Password
     console.log('\nTest 3: Login with Invalid Password');
     const invalidPasswordRes = await makeRequest('POST', '/login', {
@@ -99,7 +109,7 @@ async function runTests() {
     // Test 5: GET /me (Protected)
     console.log('\nTest 5: GET /me (Valid Token)');
     const getMeRes = await makeRequest('GET', '/me', null, {
-      'Authorization': `Bearer ${doctorAccessToken}`
+      Authorization: `Bearer ${doctorAccessToken}`
     });
     if (getMeRes.status !== 200 || getMeRes.body.user.email !== 'doctor1@example.com') {
       throw new Error(`GET /me failed: ${JSON.stringify(getMeRes)}`);
@@ -123,7 +133,7 @@ async function runTests() {
       { expiresIn: '-1s' }
     );
     const getMeExpiredTokenRes = await makeRequest('GET', '/me', null, {
-      'Authorization': `Bearer ${expiredToken}`
+      Authorization: `Bearer ${expiredToken}`
     });
     if (getMeExpiredTokenRes.status !== 401) {
       throw new Error(`Expected 401 for expired token, got ${getMeExpiredTokenRes.status}`);
@@ -135,7 +145,11 @@ async function runTests() {
     const refreshRes = await makeRequest('POST', '/refresh', {
       refreshToken: doctorRefreshToken
     });
-    if (refreshRes.status !== 200 || !refreshRes.body.accessToken || !refreshRes.body.refreshToken) {
+    if (
+      refreshRes.status !== 200 ||
+      !refreshRes.body.accessToken ||
+      !refreshRes.body.refreshToken
+    ) {
       throw new Error(`Refresh failed: ${JSON.stringify(refreshRes)}`);
     }
     console.log('✓ Refresh Token Rotation Succeeded');
@@ -153,11 +167,16 @@ async function runTests() {
 
     // Test 9: Logout
     console.log('\nTest 9: Logout & Token Revocation');
-    const logoutRes = await makeRequest('POST', '/logout', {
-      refreshToken: newRefreshToken
-    }, {
-      'Authorization': `Bearer ${newAccessToken}`
-    });
+    const logoutRes = await makeRequest(
+      'POST',
+      '/logout',
+      {
+        refreshToken: newRefreshToken
+      },
+      {
+        Authorization: `Bearer ${newAccessToken}`
+      }
+    );
     if (logoutRes.status !== 200) {
       throw new Error(`Logout failed: ${JSON.stringify(logoutRes)}`);
     }

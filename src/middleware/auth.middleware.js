@@ -19,7 +19,7 @@ const authMiddleware = async (req, res, next) => {
     let decoded;
     try {
       decoded = verifyToken(token);
-    } catch (err) {
+    } catch {
       return res.status(401).json({
         error: { message: 'Invalid or expired access token' }
       });

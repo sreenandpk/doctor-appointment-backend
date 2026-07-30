@@ -1,4 +1,9 @@
-const { generateAccessToken, generateRefreshToken, verifyToken, hashToken } = require('../../src/utils/jwt');
+const {
+  generateAccessToken,
+  generateRefreshToken,
+  verifyToken,
+  hashToken
+} = require('../../src/utils/jwt');
 const jwt = require('jsonwebtoken');
 
 describe('JWT Utilities Unit Tests', () => {

@@ -5,9 +5,7 @@ const { validDoctor } = require('../fixtures/user.fixture');
 describe('E2E Doctor Authentication Workflow Tests', () => {
   it('should run the complete Doctor Login -> Profile -> Refresh -> Logout -> Rejection E2E cycle', async () => {
     // 1. Doctor Login
-    const loginRes = await request(app)
-      .post('/api/v1/auth/login')
-      .send(validDoctor);
+    const loginRes = await request(app).post('/api/v1/auth/login').send(validDoctor);
 
     expect(loginRes.status).toBe(200);
     const tokenA = loginRes.body.accessToken;

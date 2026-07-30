@@ -88,7 +88,10 @@ describe('Auth Validators Unit Tests', () => {
           error: expect.objectContaining({
             message: 'Validation failed',
             details: expect.arrayContaining([
-              expect.objectContaining({ field: 'refreshToken', message: 'Refresh token is required' })
+              expect.objectContaining({
+                field: 'refreshToken',
+                message: 'Refresh token is required'
+              })
             ])
           })
         })

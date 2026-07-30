@@ -1,6 +1,11 @@
 const { User, RefreshToken, sequelize } = require('../models');
 const { comparePassword } = require('../utils/password');
-const { generateAccessToken, generateRefreshToken, verifyToken, hashToken } = require('../utils/jwt');
+const {
+  generateAccessToken,
+  generateRefreshToken,
+  verifyToken,
+  hashToken
+} = require('../utils/jwt');
 
 const login = async (req, res, next) => {
   try {
@@ -61,7 +66,7 @@ const refresh = async (req, res, next) => {
     let decoded;
     try {
       decoded = verifyToken(refreshToken);
-    } catch (err) {
+    } catch {
       return res.status(401).json({
         error: { message: 'Invalid or expired refresh token' }
       });
@@ -96,7 +101,7 @@ const refresh = async (req, res, next) => {
       transaction,
       lock: true
     });
-    
+
     if (!user || !user.isActive) {
       await transaction.rollback();
       return res.status(401).json({
@@ -116,11 +121,14 @@ const refresh = async (req, res, next) => {
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 7);
 
-    await RefreshToken.create({
-      userId: user.id,
-      tokenHash: newHashedRefreshToken,
-      expiresAt
-    }, { transaction });
+    await RefreshToken.create(
+      {
+        userId: user.id,
+        tokenHash: newHashedRefreshToken,
+        expiresAt
+      },
+      { transaction }
+    );
 
     await transaction.commit();
 
@@ -156,7 +164,7 @@ const logout = async (req, res, next) => {
       const tokenHash = hashToken(refreshToken);
       await RefreshToken.update(
         { revokedAt: new Date() },
-        { 
+        {
           where: { tokenHash, userId: req.user.id, revokedAt: null },
           transaction
         }
@@ -165,7 +173,7 @@ const logout = async (req, res, next) => {
       // Fallback: revoke all tokens for this user
       await RefreshToken.update(
         { revokedAt: new Date() },
-        { 
+        {
           where: { userId: req.user.id, revokedAt: null },
           transaction
         }

@@ -17,11 +17,11 @@ const JWT_REFRESH_EXPIRES_IN = '7d'; // Refresh Token expires in 7 days
  */
 function generateAccessToken(user) {
   return jwt.sign(
-    { 
-      sub: user.id, 
-      id: user.id, 
-      role: user.role, 
-      tokenVersion: user.tokenVersion 
+    {
+      sub: user.id,
+      id: user.id,
+      role: user.role,
+      tokenVersion: user.tokenVersion
     },
     JWT_SECRET,
     { expiresIn: JWT_EXPIRES_IN }
@@ -35,9 +35,9 @@ function generateAccessToken(user) {
  */
 function generateRefreshToken(user) {
   return jwt.sign(
-    { 
-      id: user.id, 
-      email: user.email, 
+    {
+      id: user.id,
+      email: user.email,
       role: user.role,
       jti: crypto.randomUUID()
     },

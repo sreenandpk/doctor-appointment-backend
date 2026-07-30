@@ -21,19 +21,35 @@ User.hasMany(RefreshToken, { foreignKey: 'user_id', as: 'refreshTokens', onDelet
 RefreshToken.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 
 // 4. DoctorProfile <-> AvailabilitySlot (1:N)
-DoctorProfile.hasMany(AvailabilitySlot, { foreignKey: 'doctor_id', as: 'availabilitySlots', onDelete: 'CASCADE' });
+DoctorProfile.hasMany(AvailabilitySlot, {
+  foreignKey: 'doctor_id',
+  as: 'availabilitySlots',
+  onDelete: 'CASCADE'
+});
 AvailabilitySlot.belongsTo(DoctorProfile, { foreignKey: 'doctor_id', as: 'doctor' });
 
 // 5. DoctorProfile <-> Appointment (1:N)
-DoctorProfile.hasMany(Appointment, { foreignKey: 'doctor_id', as: 'appointments', onDelete: 'RESTRICT' });
+DoctorProfile.hasMany(Appointment, {
+  foreignKey: 'doctor_id',
+  as: 'appointments',
+  onDelete: 'RESTRICT'
+});
 Appointment.belongsTo(DoctorProfile, { foreignKey: 'doctor_id', as: 'doctor' });
 
 // 6. PatientProfile <-> Appointment (1:N)
-PatientProfile.hasMany(Appointment, { foreignKey: 'patient_id', as: 'appointments', onDelete: 'RESTRICT' });
+PatientProfile.hasMany(Appointment, {
+  foreignKey: 'patient_id',
+  as: 'appointments',
+  onDelete: 'RESTRICT'
+});
 Appointment.belongsTo(PatientProfile, { foreignKey: 'patient_id', as: 'patient' });
 
 // 7. AvailabilitySlot <-> Appointment (1:1)
-AvailabilitySlot.hasOne(Appointment, { foreignKey: 'slot_id', as: 'appointment', onDelete: 'RESTRICT' });
+AvailabilitySlot.hasOne(Appointment, {
+  foreignKey: 'slot_id',
+  as: 'appointment',
+  onDelete: 'RESTRICT'
+});
 Appointment.belongsTo(AvailabilitySlot, { foreignKey: 'slot_id', as: 'slot' });
 
 module.exports = {
