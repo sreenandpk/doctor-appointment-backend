@@ -1,31 +1,19 @@
 const { Sequelize } = require('sequelize');
-require('dotenv').config();
+const configs = require('./config');
 
-const dbName = process.env.DB_NAME;
-const dbUser = process.env.DB_USER;
-const dbPassword = process.env.DB_PASSWORD;
-const dbHost = process.env.DB_HOST || '127.0.0.1';
-const dbPort = process.env.DB_PORT || 3306;
+const env = process.env.NODE_ENV || 'development';
+const config = configs[env];
 
-if (!dbName || !dbUser || !dbPassword) {
-  console.warn('Warning: Database configuration environment variables are not fully set.');
+if (!config) {
+  throw new Error(`Database configuration not found for environment: ${env}`);
 }
 
-const sequelize = new Sequelize(dbName, dbUser, dbPassword, {
-  host: dbHost,
-  port: dbPort,
-  dialect: 'mysql',
-  logging: process.env.NODE_ENV === 'development' ? console.log : false,
-  pool: {
-    max: 5,
-    min: 0,
-    acquire: 30000,
-    idle: 10000
-  },
-  dialectOptions: {
-    // MySQL 8 connection options
-    connectTimeout: 60000
-  }
+const sequelize = new Sequelize(config.database, config.username, config.password, {
+  host: config.host,
+  port: config.port,
+  dialect: config.dialect,
+  logging: config.logging,
+  define: config.define
 });
 
 module.exports = sequelize;
