@@ -20,6 +20,10 @@ app.get('/health', (req, res) => {
 const authRoutes = require('./routes/auth.routes');
 app.use('/api/v1/auth', authRoutes);
 
+// Doctor Routes
+const doctorRoutes = require('./routes/doctor.routes');
+app.use('/api/v1/doctor', doctorRoutes);
+
 // Swagger Documentation
 const setupSwagger = require('./config/swagger');
 setupSwagger(app);
