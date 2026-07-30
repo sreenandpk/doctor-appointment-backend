@@ -1,6 +1,10 @@
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
-require('dotenv').config();
+const path = require('path');
+const dotenv = require('dotenv');
+
+const envFile = process.env.NODE_ENV === 'test' ? '.env.test' : '.env';
+dotenv.config({ path: path.resolve(process.cwd(), envFile) });
 
 const JWT_SECRET = process.env.JWT_SECRET || 'super_secret_jwt_key_change_me';
 const JWT_EXPIRES_IN = '15m'; // Access Token expires in 15 minutes
@@ -31,7 +35,12 @@ function generateAccessToken(user) {
  */
 function generateRefreshToken(user) {
   return jwt.sign(
-    { id: user.id, email: user.email, role: user.role },
+    { 
+      id: user.id, 
+      email: user.email, 
+      role: user.role,
+      jti: crypto.randomUUID()
+    },
     JWT_SECRET,
     { expiresIn: JWT_REFRESH_EXPIRES_IN }
   );
