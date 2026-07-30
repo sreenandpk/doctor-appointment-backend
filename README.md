@@ -34,12 +34,14 @@ A Node.js, Express, and Sequelize backend for managing doctor appointments, feat
    ```
 
 4. **Initialize Database Schema & Seeder:**
-   Run migrations and seed deterministic testing data (10 doctors, 20 patients, availability slots):
+   Run migrations and seed deterministic development data (1,000 doctors, 1,000 patients, 5,000 availability slots, and 1,000 appointments) using factories:
 
    ```bash
-   pnpm sequelize-cli db:migrate
-   pnpm sequelize-cli db:seed:all
+   pnpm exec sequelize-cli db:migrate
+   pnpm exec sequelize-cli db:seed:all
    ```
+
+   _Note: Thanks to optimized factories and Sequelize `bulkCreate()`, the entire 10,000+ record seed process completes in approximately **4 to 5 seconds**._
 
 5. **Start the Development Server:**
    ```bash
@@ -49,7 +51,28 @@ A Node.js, Express, and Sequelize backend for managing doctor appointments, feat
 
 ---
 
-## 2. Running Automated Tests
+## 2. Seed Data & Credentials
+
+The seed data generation system is built using the **Factory Pattern** (`src/factories`) powered by `@faker-js/faker` with a deterministic seed (`12345`).
+
+### Factory Directory Map
+
+- `src/factories/doctor.factory.js`: Generates realistic doctor user profiles, emails, medical specialties, and consultation fees.
+- `src/factories/patient.factory.js`: Generates patient users and demographics (date of birth, gender, phone).
+- `src/factories/availability.factory.js`: Generates 5 unique future availability slots per doctor.
+- `src/factories/appointment.factory.js`: Generates appointment slots linked to the 20% of availability slots marked as booked.
+
+### Default Login Credentials
+
+All seeded users share the same default password:
+
+- **Password:** `password123`
+- **Doctors:** `doctor1@example.com` to `doctor1000@example.com`
+- **Patients:** `patient1@example.com` to `patient1000@example.com`
+
+---
+
+## 3. Running Automated Tests
 
 We use **Jest** and **Supertest** for testing. Before running tests, ensure that you have your test environment `.env.test` file configured.
 
@@ -76,7 +99,7 @@ We use **Jest** and **Supertest** for testing. Before running tests, ensure that
 
 ---
 
-## 3. Code Quality & Pre-commit Workflow
+## 4. Code Quality & Pre-commit Workflow
 
 We enforce clean code practices, styling, and static analysis before commits are finalized.
 

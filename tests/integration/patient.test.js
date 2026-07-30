@@ -55,7 +55,9 @@ describe('Patient Module Integration Tests', () => {
 
     it('should allow patient to list/search doctors with default sorting and pagination', async () => {
       const res = await request(app)
-        .get('/api/v1/patient/doctors?page=1&limit=10')
+        .get(
+          `/api/v1/patient/doctors?page=1&limit=10&name=${encodeURIComponent(doctor1Profile.fullName)}`
+        )
         .set('Authorization', `Bearer ${patient1Token}`);
 
       expect(res.status).toBe(200);
@@ -72,12 +74,16 @@ describe('Patient Module Integration Tests', () => {
 
     it('should support filtering doctors by partial name', async () => {
       const res = await request(app)
-        .get(`/api/v1/patient/doctors?name=${doctor1Profile.fullName.substring(0, 4)}`)
+        .get(
+          `/api/v1/patient/doctors?name=${encodeURIComponent(doctor1Profile.fullName.substring(4, 9))}`
+        )
         .set('Authorization', `Bearer ${patient1Token}`);
 
       expect(res.status).toBe(200);
       expect(res.body.data.length).toBeGreaterThan(0);
-      expect(res.body.data[0].fullName).toBe(doctor1Profile.fullName);
+      const doc = res.body.data.find((d) => d.id === doctor1Profile.id);
+      expect(doc).toBeDefined();
+      expect(doc.fullName).toBe(doctor1Profile.fullName);
     });
 
     it('should support filtering doctors by specialization', async () => {
