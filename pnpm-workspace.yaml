@@ -1,0 +1,4 @@
+# pnpm-workspace.yaml
+allowBuilds:
+  bcrypt: true
+  "@scarf/scarf": true

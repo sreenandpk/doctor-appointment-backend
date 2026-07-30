@@ -4,7 +4,7 @@
 // Doctors: doctor1@example.com to doctor10@example.com
 // Patients: patient1@example.com to patient20@example.com
 // Password for all seeded users: password123 (hashed using bcrypt)
-const DEFAULT_PASSWORD_HASH = '$2b$10$wE1V6J457o0Fz.pA2aLqQO/iO16dZ.e1yY57.Vp/aBf/k0t4.Q.Fq';
+const DEFAULT_PASSWORD_HASH = '$2b$10$QpZBeSvt2DuSTZ3/ZdyGQOfEXYzKC6gJe4L4bhzP188Rq6Y1V2fNO';
 
 function makeUuid(prefix, id) {
   const hexId = id.toString(16).padStart(12, '0');
