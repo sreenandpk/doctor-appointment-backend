@@ -16,6 +16,14 @@ app.get('/health', (req, res) => {
   });
 });
 
+// Auth Routes
+const authRoutes = require('./routes/auth.routes');
+app.use('/api/v1/auth', authRoutes);
+
+// Swagger Documentation
+const setupSwagger = require('./config/swagger');
+setupSwagger(app);
+
 // 404 Route handler
 app.use((req, res, next) => {
   res.status(404).json({
