@@ -1,16 +1,19 @@
 const request = require('supertest');
 const app = require('../../src/app');
 const { User, RefreshToken } = require('../../src/models');
-const { validDoctor, validPatient, invalidEmail, wrongPassword } = require('../fixtures/user.fixture');
+const {
+  validDoctor,
+  validPatient,
+  invalidEmail,
+  wrongPassword
+} = require('../fixtures/user.fixture');
 const { hashToken } = require('../../src/utils/jwt');
 const jwt = require('jsonwebtoken');
 
 describe('Auth Endpoints Integration Tests', () => {
   describe('POST /api/v1/auth/login', () => {
     it('should successfully authenticate doctor with valid credentials', async () => {
-      const res = await request(app)
-        .post('/api/v1/auth/login')
-        .send(validDoctor);
+      const res = await request(app).post('/api/v1/auth/login').send(validDoctor);
 
       expect(res.status).toBe(200);
       expect(res.body).toHaveProperty('accessToken');
@@ -20,9 +23,7 @@ describe('Auth Endpoints Integration Tests', () => {
     });
 
     it('should successfully authenticate patient with valid credentials', async () => {
-      const res = await request(app)
-        .post('/api/v1/auth/login')
-        .send(validPatient);
+      const res = await request(app).post('/api/v1/auth/login').send(validPatient);
 
       expect(res.status).toBe(200);
       expect(res.body.user.email).toBe(validPatient.email);
@@ -30,18 +31,14 @@ describe('Auth Endpoints Integration Tests', () => {
     });
 
     it('should reject login if password is incorrect', async () => {
-      const res = await request(app)
-        .post('/api/v1/auth/login')
-        .send(wrongPassword);
+      const res = await request(app).post('/api/v1/auth/login').send(wrongPassword);
 
       expect(res.status).toBe(401);
       expect(res.body.error.message).toBe('Invalid email or password');
     });
 
     it('should reject login if email format is invalid', async () => {
-      const res = await request(app)
-        .post('/api/v1/auth/login')
-        .send(invalidEmail);
+      const res = await request(app).post('/api/v1/auth/login').send(invalidEmail);
 
       expect(res.status).toBe(400);
       expect(res.body.error.message).toBe('Validation failed');
@@ -50,14 +47,10 @@ describe('Auth Endpoints Integration Tests', () => {
 
   describe('GET /api/v1/auth/me', () => {
     it('should return authenticated user details for valid token', async () => {
-      const loginRes = await request(app)
-        .post('/api/v1/auth/login')
-        .send(validDoctor);
+      const loginRes = await request(app).post('/api/v1/auth/login').send(validDoctor);
       const token = loginRes.body.accessToken;
 
-      const res = await request(app)
-        .get('/api/v1/auth/me')
-        .set('Authorization', `Bearer ${token}`);
+      const res = await request(app).get('/api/v1/auth/me').set('Authorization', `Bearer ${token}`);
 
       expect(res.status).toBe(200);
       expect(res.body.user.email).toBe(validDoctor.email);
@@ -87,9 +80,7 @@ describe('Auth Endpoints Integration Tests', () => {
     });
 
     it('should return 401 if tokenVersion in access token is invalid/revoked', async () => {
-      const loginRes = await request(app)
-        .post('/api/v1/auth/login')
-        .send(validDoctor);
+      const loginRes = await request(app).post('/api/v1/auth/login').send(validDoctor);
       const token = loginRes.body.accessToken;
 
       // Manually increment token version in database
@@ -98,9 +89,7 @@ describe('Auth Endpoints Integration Tests', () => {
       await user.save();
 
       // Attempt to access with the old token
-      const res = await request(app)
-        .get('/api/v1/auth/me')
-        .set('Authorization', `Bearer ${token}`);
+      const res = await request(app).get('/api/v1/auth/me').set('Authorization', `Bearer ${token}`);
 
       expect(res.status).toBe(401);
       expect(res.body.error.message).toBe('Access token has been revoked or is no longer valid');
@@ -109,9 +98,7 @@ describe('Auth Endpoints Integration Tests', () => {
 
   describe('POST /api/v1/auth/refresh', () => {
     it('should rotate access and refresh tokens successfully', async () => {
-      const loginRes = await request(app)
-        .post('/api/v1/auth/login')
-        .send(validDoctor);
+      const loginRes = await request(app).post('/api/v1/auth/login').send(validDoctor);
       const oldRefreshToken = loginRes.body.refreshToken;
 
       const res = await request(app)
@@ -131,15 +118,11 @@ describe('Auth Endpoints Integration Tests', () => {
     });
 
     it('should reject refresh rotation if refresh token is revoked/reused', async () => {
-      const loginRes = await request(app)
-        .post('/api/v1/auth/login')
-        .send(validDoctor);
+      const loginRes = await request(app).post('/api/v1/auth/login').send(validDoctor);
       const oldRefreshToken = loginRes.body.refreshToken;
 
       // Rotate once
-      await request(app)
-        .post('/api/v1/auth/refresh')
-        .send({ refreshToken: oldRefreshToken });
+      await request(app).post('/api/v1/auth/refresh').send({ refreshToken: oldRefreshToken });
 
       // Attempt rotation again with the same token
       const res = await request(app)
@@ -153,9 +136,7 @@ describe('Auth Endpoints Integration Tests', () => {
 
   describe('POST /api/v1/auth/logout', () => {
     it('should successfully log out and invalidate refresh tokens', async () => {
-      const loginRes = await request(app)
-        .post('/api/v1/auth/login')
-        .send(validDoctor);
+      const loginRes = await request(app).post('/api/v1/auth/login').send(validDoctor);
       const { accessToken, refreshToken } = loginRes.body;
 
       const res = await request(app)

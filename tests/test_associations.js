@@ -1,4 +1,10 @@
-const { sequelize, User, DoctorProfile, PatientProfile, AvailabilitySlot, Appointment } = require('../src/models');
+const {
+  User,
+  DoctorProfile,
+  PatientProfile,
+  AvailabilitySlot,
+  Appointment
+} = require('../src/models');
 
 async function testAssociations() {
   try {
@@ -44,7 +50,9 @@ async function testAssociations() {
       console.log(`Appointment ${idx + 1}:`);
       console.log(`  Doctor: ${appt.doctor.fullName}`);
       console.log(`  Patient: ${appt.patient.fullName}`);
-      console.log(`  Time Slot: ${appt.slot.availableDate} [${appt.slot.startTime} - ${appt.slot.endTime}]`);
+      console.log(
+        `  Time Slot: ${appt.slot.availableDate} [${appt.slot.startTime} - ${appt.slot.endTime}]`
+      );
       console.log(`  Status: ${appt.status}`);
       console.log(`  Notes: ${appt.notes || 'None'}`);
     });

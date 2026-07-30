@@ -13,7 +13,9 @@ async function startServer() {
 
     // Start listening on the port after connection is established
     app.listen(PORT, () => {
-      console.log(`Server is running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
+      console.log(
+        `Server is running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`
+      );
     });
   } catch (error) {
     console.error('Fatal: Unable to connect to the database or start the server:');

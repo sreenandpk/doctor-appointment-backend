@@ -10,7 +10,8 @@ const options = {
     info: {
       title: 'Doctor Appointment Booking System API',
       version: '1.0.0',
-      description: 'REST API for the Doctor Appointment Booking System built with Express, Sequelize, JWT Authentication and MySQL.'
+      description:
+        'REST API for the Doctor Appointment Booking System built with Express, Sequelize, JWT Authentication and MySQL.'
     },
     servers: [
       {
@@ -36,7 +37,7 @@ const swaggerSpec = swaggerJSDoc(options);
 
 function setupSwagger(app) {
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
-  
+
   app.get('/swagger.json', (req, res) => {
     res.setHeader('Content-Type', 'application/json');
     res.send(swaggerSpec);

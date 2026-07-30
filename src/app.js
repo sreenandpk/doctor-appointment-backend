@@ -25,7 +25,7 @@ const setupSwagger = require('./config/swagger');
 setupSwagger(app);
 
 // 404 Route handler
-app.use((req, res, next) => {
+app.use((req, res) => {
   res.status(404).json({
     error: {
       message: 'Resource not found'
@@ -34,7 +34,7 @@ app.use((req, res, next) => {
 });
 
 // Global Error Handler
-app.use((err, req, res, next) => {
+app.use((err, req, res, _next) => {
   console.error('Unhandled Error:', err.stack);
   res.status(err.status || 500).json({
     error: {

@@ -8,9 +8,7 @@ const { hashPassword } = require('../../src/utils/password');
  * Perform login request and return access and refresh tokens.
  */
 async function loginUser(email, password) {
-  const res = await request(app)
-    .post('/api/v1/auth/login')
-    .send({ email, password });
+  const res = await request(app).post('/api/v1/auth/login').send({ email, password });
   return res.body;
 }
 
@@ -34,7 +32,7 @@ function authenticatedRequest(agentMethod, path, token) {
 async function createUser(attributes = {}) {
   const defaultPassword = 'password123';
   const hashedPassword = await hashPassword(attributes.password || defaultPassword);
-  
+
   return await User.create({
     email: attributes.email || `test-${Date.now()}@example.com`,
     password: hashedPassword,

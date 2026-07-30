@@ -1,6 +1,5 @@
 const app = require('../src/app');
-const { sequelize, User, RefreshToken } = require('../src/models');
-const { hashToken } = require('../src/utils/jwt');
+const { RefreshToken } = require('../src/models');
 const http = require('http');
 
 let server;
@@ -20,18 +19,22 @@ function makeRequest(method, path, body = null, headers = {}) {
 
     const req = http.request(url, options, (res) => {
       let data = '';
-      res.on('data', (chunk) => { data += chunk; });
+      res.on('data', (chunk) => {
+        data += chunk;
+      });
       res.on('end', () => {
         try {
           const parsed = data ? JSON.parse(data) : {};
           resolve({ status: res.statusCode, body: parsed });
-        } catch (e) {
+        } catch {
           resolve({ status: res.statusCode, body: data });
         }
       });
     });
 
-    req.on('error', (err) => { reject(err); });
+    req.on('error', (err) => {
+      reject(err);
+    });
     if (body) {
       req.write(JSON.stringify(body));
     }
@@ -42,7 +45,7 @@ function makeRequest(method, path, body = null, headers = {}) {
 async function runTests() {
   try {
     console.log('Starting Token Versioning and Revocation tests...');
-    
+
     // Clear any leftover refresh tokens to prevent duplicate lookup issues in the test
     await RefreshToken.destroy({ where: {} });
     console.log('Cleared database refresh tokens.');
@@ -64,7 +67,7 @@ async function runTests() {
     console.log('✓ Received Token A');
 
     const meResA = await makeRequest('GET', '/me', null, {
-      'Authorization': `Bearer ${tokenA}`
+      Authorization: `Bearer ${tokenA}`
     });
     if (meResA.status !== 200) {
       throw new Error(`GET /me with Token A failed with status ${meResA.status}`);
@@ -85,19 +88,22 @@ async function runTests() {
 
     // Verify Access Token A is now invalid/revoked
     const meResAAfterRotation = await makeRequest('GET', '/me', null, {
-      'Authorization': `Bearer ${tokenA}`
+      Authorization: `Bearer ${tokenA}`
     });
     if (meResAAfterRotation.status !== 401) {
       throw new Error(`Expected 401 for revoked Token A, got ${meResAAfterRotation.status}`);
     }
-    if (meResAAfterRotation.body.error.message !== 'Access token has been revoked or is no longer valid') {
+    if (
+      meResAAfterRotation.body.error.message !==
+      'Access token has been revoked or is no longer valid'
+    ) {
       throw new Error(`Unexpected error message: ${JSON.stringify(meResAAfterRotation.body)}`);
     }
     console.log('✓ Accessing /me with revoked Access Token A correctly returned 401 Unauthorized');
 
     // Verify Access Token B is valid
     const meResB = await makeRequest('GET', '/me', null, {
-      'Authorization': `Bearer ${tokenB}`
+      Authorization: `Bearer ${tokenB}`
     });
     if (meResB.status !== 200) {
       throw new Error(`Expected 200 for active Token B, got ${meResB.status}`);
@@ -106,11 +112,16 @@ async function runTests() {
 
     // --- Scenario 3 ---
     console.log('\n--- Scenario 3: Logout ---');
-    const logoutRes = await makeRequest('POST', '/logout', {
-      refreshToken: refreshB
-    }, {
-      'Authorization': `Bearer ${tokenB}`
-    });
+    const logoutRes = await makeRequest(
+      'POST',
+      '/logout',
+      {
+        refreshToken: refreshB
+      },
+      {
+        Authorization: `Bearer ${tokenB}`
+      }
+    );
     if (logoutRes.status !== 200) {
       throw new Error(`Logout failed with status ${logoutRes.status}`);
     }
@@ -118,12 +129,14 @@ async function runTests() {
 
     // Verify Access Token B is now invalid/revoked
     const meResBAfterLogout = await makeRequest('GET', '/me', null, {
-      'Authorization': `Bearer ${tokenB}`
+      Authorization: `Bearer ${tokenB}`
     });
     if (meResBAfterLogout.status !== 401) {
       throw new Error(`Expected 401 for Token B after logout, got ${meResBAfterLogout.status}`);
     }
-    console.log('✓ Accessing /me with Access Token B after logout correctly returned 401 Unauthorized');
+    console.log(
+      '✓ Accessing /me with Access Token B after logout correctly returned 401 Unauthorized'
+    );
 
     // --- Scenario 4 ---
     console.log('\n--- Scenario 4: Re-use Old Refresh Token ---');
@@ -131,9 +144,13 @@ async function runTests() {
       refreshToken: refreshA
     });
     if (reuseRefreshRes.status !== 401) {
-      throw new Error(`Expected 401 for expired/revoked refresh token, got ${reuseRefreshRes.status}`);
+      throw new Error(
+        `Expected 401 for expired/revoked refresh token, got ${reuseRefreshRes.status}`
+      );
     }
-    console.log('✓ Attempting to refresh using old refresh token correctly returned 401 Unauthorized');
+    console.log(
+      '✓ Attempting to refresh using old refresh token correctly returned 401 Unauthorized'
+    );
 
     console.log('\n======================================================');
     console.log('All 4 Token Versioning Revocation scenarios verified successfully!');

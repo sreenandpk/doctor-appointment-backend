@@ -12,48 +12,123 @@ function makeUuid(prefix, id) {
 }
 
 const doctorNames = [
-  'Alice Smith', 'Bob Jones', 'Carol White', 'David Black', 'Emma Green',
-  'Frank Blue', 'Grace Yellow', 'Henry Brown', 'Irene Pink', 'Jack Gold'
+  'Alice Smith',
+  'Bob Jones',
+  'Carol White',
+  'David Black',
+  'Emma Green',
+  'Frank Blue',
+  'Grace Yellow',
+  'Henry Brown',
+  'Irene Pink',
+  'Jack Gold'
 ];
 const specializations = [
-  'Cardiology', 'Pediatrics', 'Dermatology', 'General Medicine', 'Orthopedics',
-  'Psychiatry', 'Neurology', 'Ophthalmology', 'Gynaecology', 'ENT'
+  'Cardiology',
+  'Pediatrics',
+  'Dermatology',
+  'General Medicine',
+  'Orthopedics',
+  'Psychiatry',
+  'Neurology',
+  'Ophthalmology',
+  'Gynaecology',
+  'ENT'
 ];
 const qualifications = [
-  'MD, FACC', 'MD, FAAP', 'MD, Board Certified', 'MD, FACP', 'MD, FAAOS',
-  'MD, FAPA', 'MD, Board Certified', 'MD, Board Certified', 'MD, FACOG', 'MD, Board Certified'
+  'MD, FACC',
+  'MD, FAAP',
+  'MD, Board Certified',
+  'MD, FACP',
+  'MD, FAAOS',
+  'MD, FAPA',
+  'MD, Board Certified',
+  'MD, Board Certified',
+  'MD, FACOG',
+  'MD, Board Certified'
 ];
 const experienceYears = [15, 8, 12, 10, 14, 9, 11, 7, 13, 6];
-const consultationFees = [150.00, 100.00, 120.00, 90.00, 130.00, 110.00, 140.00, 95.00, 125.00, 85.00];
+const consultationFees = [150.0, 100.0, 120.0, 90.0, 130.0, 110.0, 140.0, 95.0, 125.0, 85.0];
 
 const patientNames = [
-  'John Doe', 'Jane Doe', 'Michael Johnson', 'Emily Davis', 'William Wilson',
-  'Olivia Martinez', 'James Anderson', 'Sophia Taylor', 'Benjamin Thomas', 'Isabella Hernandez',
-  'Lucas Moore', 'Mia Martin', 'Alexander Jackson', 'Charlotte Thompson', 'Daniel White',
-  'Amelia Lopez', 'Matthew Lee', 'Harper Gonzalez', 'Joseph Harris', 'Evelyn Clark'
+  'John Doe',
+  'Jane Doe',
+  'Michael Johnson',
+  'Emily Davis',
+  'William Wilson',
+  'Olivia Martinez',
+  'James Anderson',
+  'Sophia Taylor',
+  'Benjamin Thomas',
+  'Isabella Hernandez',
+  'Lucas Moore',
+  'Mia Martin',
+  'Alexander Jackson',
+  'Charlotte Thompson',
+  'Daniel White',
+  'Amelia Lopez',
+  'Matthew Lee',
+  'Harper Gonzalez',
+  'Joseph Harris',
+  'Evelyn Clark'
 ];
 const genders = [
-  'MALE', 'FEMALE', 'MALE', 'FEMALE', 'MALE',
-  'FEMALE', 'MALE', 'FEMALE', 'MALE', 'FEMALE',
-  'MALE', 'FEMALE', 'MALE', 'FEMALE', 'MALE',
-  'FEMALE', 'MALE', 'FEMALE', 'MALE', 'FEMALE'
+  'MALE',
+  'FEMALE',
+  'MALE',
+  'FEMALE',
+  'MALE',
+  'FEMALE',
+  'MALE',
+  'FEMALE',
+  'MALE',
+  'FEMALE',
+  'MALE',
+  'FEMALE',
+  'MALE',
+  'FEMALE',
+  'MALE',
+  'FEMALE',
+  'MALE',
+  'FEMALE',
+  'MALE',
+  'FEMALE'
 ];
 const dobs = [
-  '1990-05-15', '1992-08-22', '1985-11-30', '1988-02-14', '1975-07-19',
-  '1995-10-05', '1980-03-25', '1993-12-12', '1987-09-09', '1991-01-30',
-  '1982-06-18', '1994-04-27', '1978-01-03', '1989-10-15', '1983-03-08',
-  '1996-07-24', '1972-12-05', '1998-09-17', '1981-11-20', '1990-02-28'
+  '1990-05-15',
+  '1992-08-22',
+  '1985-11-30',
+  '1988-02-14',
+  '1975-07-19',
+  '1995-10-05',
+  '1980-03-25',
+  '1993-12-12',
+  '1987-09-09',
+  '1991-01-30',
+  '1982-06-18',
+  '1994-04-27',
+  '1978-01-03',
+  '1989-10-15',
+  '1983-03-08',
+  '1996-07-24',
+  '1972-12-05',
+  '1998-09-17',
+  '1981-11-20',
+  '1990-02-28'
 ];
 
 module.exports = {
-  up: async (queryInterface, Sequelize) => {
+  up: async (queryInterface) => {
     const now = new Date();
-    
+
     // Calculate relative future dates for availability slots
     const today = new Date();
-    const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
-    const dayAfter = new Date(today); dayAfter.setDate(today.getDate() + 2);
-    const threeDaysAfter = new Date(today); threeDaysAfter.setDate(today.getDate() + 3);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+    const dayAfter = new Date(today);
+    dayAfter.setDate(today.getDate() + 2);
+    const threeDaysAfter = new Date(today);
+    threeDaysAfter.setDate(today.getDate() + 3);
 
     const formatDate = (date) => date.toISOString().split('T')[0];
     const tomorrowStr = formatDate(tomorrow);
@@ -92,7 +167,7 @@ module.exports = {
 
       // Generate 3 availability slots per doctor (Slots 1-30)
       const slotIndexBase = (i - 1) * 3;
-      
+
       // Slot 1: Tomorrow at 09:00 (Booked for Doctors 1-5)
       const isBooked = i <= 5;
       availabilitySlots.push({
@@ -189,7 +264,7 @@ module.exports = {
     await queryInterface.bulkInsert('appointments', appointments);
   },
 
-  down: async (queryInterface, Sequelize) => {
+  down: async (queryInterface) => {
     // Delete all seeded data in reverse dependency order
     await queryInterface.bulkDelete('appointments', null, {});
     await queryInterface.bulkDelete('availability_slots', null, {});
