@@ -1,4 +1,4 @@
-const { User, RefreshToken, sequelize } = require('../models');
+const { User, RefreshToken, DoctorProfile, PatientProfile, sequelize } = require('../models');
 const { comparePassword } = require('../utils/password');
 const {
   generateAccessToken,
@@ -44,13 +44,25 @@ const login = async (req, res, next) => {
       expiresAt
     });
 
+    let doctorProfile = null;
+    let patientProfile = null;
+
+    if (user.role === 'DOCTOR') {
+      doctorProfile = await DoctorProfile.findOne({ where: { userId: user.id } });
+    } else if (user.role === 'PATIENT') {
+      patientProfile = await PatientProfile.findOne({ where: { userId: user.id } });
+    }
+
     res.status(200).json({
       accessToken,
       refreshToken,
       user: {
         id: user.id,
         email: user.email,
-        role: user.role
+        role: user.role,
+        isActive: user.isActive,
+        DoctorProfile: doctorProfile ? doctorProfile.toJSON() : null,
+        PatientProfile: patientProfile ? patientProfile.toJSON() : null
       }
     });
   } catch (error) {
@@ -193,12 +205,23 @@ const logout = async (req, res, next) => {
 
 const me = async (req, res, next) => {
   try {
+    let doctorProfile = null;
+    let patientProfile = null;
+
+    if (req.user.role === 'DOCTOR') {
+      doctorProfile = await DoctorProfile.findOne({ where: { userId: req.user.id } });
+    } else if (req.user.role === 'PATIENT') {
+      patientProfile = await PatientProfile.findOne({ where: { userId: req.user.id } });
+    }
+
     res.status(200).json({
       user: {
         id: req.user.id,
         email: req.user.email,
         role: req.user.role,
-        isActive: req.user.isActive
+        isActive: req.user.isActive,
+        DoctorProfile: doctorProfile ? doctorProfile.toJSON() : null,
+        PatientProfile: patientProfile ? patientProfile.toJSON() : null
       }
     });
   } catch (error) {
