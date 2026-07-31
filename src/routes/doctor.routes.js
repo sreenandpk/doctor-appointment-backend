@@ -72,35 +72,68 @@ router.use(authorize(['DOCTOR']));
  *     tags:
  *       - Doctor Availability
  *     summary: List Availability Slots
- *     description: Retrieve all availability slots belonging to the authenticated doctor.
+ *     description: Retrieve all availability slots belonging to the authenticated doctor. Supports pagination.
  *     security:
  *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           default: 1
+ *         description: Page number
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           default: 10
+ *         description: Page limit
  *     responses:
  *       200:
- *         description: List of availability slots.
+ *         description: List of availability slots with pagination metadata.
  *         content:
  *           application/json:
  *             schema:
- *               type: array
- *               items:
- *                 type: object
- *                 properties:
- *                   id:
- *                     type: string
- *                     format: uuid
- *                   doctorId:
- *                     type: string
- *                     format: uuid
- *                   date:
- *                     type: string
- *                     format: date
- *                   startTime:
- *                     type: string
- *                   endTime:
- *                     type: string
- *                   status:
- *                     type: string
- *                     enum: [AVAILABLE, BOOKED]
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: string
+ *                         format: uuid
+ *                       doctorId:
+ *                         type: string
+ *                         format: uuid
+ *                       date:
+ *                         type: string
+ *                         format: date
+ *                       startTime:
+ *                         type: string
+ *                       endTime:
+ *                         type: string
+ *                       status:
+ *                         type: string
+ *                         enum: [AVAILABLE, BOOKED]
+ *                 pagination:
+ *                   type: object
+ *                   properties:
+ *                     totalItems:
+ *                       type: integer
+ *                     totalPages:
+ *                       type: integer
+ *                     currentPage:
+ *                       type: integer
+ *                     pageSize:
+ *                       type: integer
+ *                     hasNextPage:
+ *                       type: boolean
+ *                     hasPreviousPage:
+ *                       type: boolean
  */
 router
   .route('/availability')
@@ -264,6 +297,10 @@ router
  *                       type: integer
  *                     pageSize:
  *                       type: integer
+ *                     hasNextPage:
+ *                       type: boolean
+ *                     hasPreviousPage:
+ *                       type: boolean
  */
 router.get(
   '/appointments',

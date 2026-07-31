@@ -95,6 +95,10 @@ router.use(authorize(['PATIENT']));
  *                       type: integer
  *                     pageSize:
  *                       type: integer
+ *                     hasNextPage:
+ *                       type: boolean
+ *                     hasPreviousPage:
+ *                       type: boolean
  */
 router.get('/doctors', patientValidator.validateDoctorSearchQuery, patientController.searchDoctors);
 
@@ -255,6 +259,10 @@ router.get('/doctors/:id', patientValidator.validateIdParam, patientController.g
  *                       type: integer
  *                     pageSize:
  *                       type: integer
+ *                     hasNextPage:
+ *                       type: boolean
+ *                     hasPreviousPage:
+ *                       type: boolean
  */
 router
   .route('/appointments')

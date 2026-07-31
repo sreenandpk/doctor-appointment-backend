@@ -48,7 +48,7 @@ describe('E2E Doctor Module Workflow Test', () => {
       .get('/api/v1/doctor/availability')
       .set('Authorization', `Bearer ${token}`);
     expect(listSlotsRes.status).toBe(200);
-    const hasSlot = listSlotsRes.body.some((s) => s.id === slotId);
+    const hasSlot = listSlotsRes.body.data.some((s) => s.id === slotId);
     expect(hasSlot).toBe(true);
 
     // Step C: Update availability slot
