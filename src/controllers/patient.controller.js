@@ -18,7 +18,9 @@ const searchDoctors = async (req, res, next) => {
         totalItems: result.totalItems,
         totalPages: result.totalPages,
         currentPage: result.currentPage,
-        pageSize: result.pageSize
+        pageSize: result.pageSize,
+        hasNextPage: result.currentPage < result.totalPages,
+        hasPreviousPage: result.currentPage > 1
       }
     });
   } catch (error) {
@@ -96,7 +98,9 @@ const listAppointments = async (req, res, next) => {
         totalItems: result.totalItems,
         totalPages: result.totalPages,
         currentPage: result.currentPage,
-        pageSize: result.pageSize
+        pageSize: result.pageSize,
+        hasNextPage: result.currentPage < result.totalPages,
+        hasPreviousPage: result.currentPage > 1
       }
     });
   } catch (error) {

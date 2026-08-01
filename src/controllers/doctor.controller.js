@@ -51,9 +51,23 @@ const deleteSlot = async (req, res, next) => {
 const listSlots = async (req, res, next) => {
   try {
     const profile = await doctorService.getDoctorProfileByUserId(req.user.id);
-    const slots = await doctorService.listSlots(profile.id);
+    const { page, limit } = req.query;
+    const result = await doctorService.listSlots(profile.id, page, limit);
 
-    res.status(200).json(slots.map(formatSlot));
+    const hasNextPage = result.currentPage < result.totalPages;
+    const hasPreviousPage = result.currentPage > 1;
+
+    res.status(200).json({
+      data: result.slots.map(formatSlot),
+      pagination: {
+        totalItems: result.totalItems,
+        totalPages: result.totalPages,
+        currentPage: result.currentPage,
+        pageSize: result.pageSize,
+        hasNextPage,
+        hasPreviousPage
+      }
+    });
   } catch (error) {
     next(error);
   }
@@ -86,7 +100,9 @@ const listAppointments = async (req, res, next) => {
         totalItems: result.totalItems,
         totalPages: result.totalPages,
         currentPage: result.currentPage,
-        pageSize: result.pageSize
+        pageSize: result.pageSize,
+        hasNextPage: result.currentPage < result.totalPages,
+        hasPreviousPage: result.currentPage > 1
       }
     });
   } catch (error) {

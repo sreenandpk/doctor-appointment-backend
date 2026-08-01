@@ -108,8 +108,8 @@ describe('Doctor Module Integration Tests', () => {
         .set('Authorization', `Bearer ${doctor1Token}`);
 
       expect(res.status).toBe(200);
-      expect(Array.isArray(res.body)).toBe(true);
-      const slot = res.body.find((s) => s.id === createdSlotId);
+      expect(Array.isArray(res.body.data)).toBe(true);
+      const slot = res.body.data.find((s) => s.id === createdSlotId);
       expect(slot).toBeDefined();
       expect(slot.date).toBe('2026-08-10');
     });

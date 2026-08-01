@@ -101,15 +101,28 @@ const deleteSlot = async (doctorId, slotId) => {
   await slot.destroy();
 };
 
-const listSlots = async (doctorId) => {
-  const slots = await AvailabilitySlot.findAll({
+const listSlots = async (doctorId, page, limit) => {
+  const pageVal = parseInt(page, 10) || 1;
+  const limitVal = parseInt(limit, 10) || 10;
+  const offset = (pageVal - 1) * limitVal;
+
+  const { count, rows } = await AvailabilitySlot.findAndCountAll({
     where: { doctorId },
     order: [
       ['available_date', 'ASC'],
       ['start_time', 'ASC']
-    ]
+    ],
+    limit: limitVal,
+    offset
   });
-  return slots;
+
+  return {
+    slots: rows,
+    totalItems: count,
+    totalPages: Math.ceil(count / limitVal),
+    currentPage: pageVal,
+    pageSize: limitVal
+  };
 };
 
 const listAppointments = async (doctorId, status, appointmentDate, page, limit) => {
